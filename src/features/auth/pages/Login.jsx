@@ -6,10 +6,10 @@ import { useAuth } from "../context/AuthContext";
 import { useEffect } from "react";
 
 function Login() {
-  const [form, setForm] = useState({
-    username: "",
-    password: "",
-  });
+const [form, setForm] = useState({
+  email: "",
+  password: "",
+});
 
 const navigate = useNavigate();
   const { login, isAuthenticated } = useAuth();
@@ -27,9 +27,39 @@ const navigate = useNavigate();
       await login(form);               // ✅ CALL CONTEXT
       toast.success("Login successful!");
     } catch (error) {
-      toast.error(error?.response?.data?.detail || "Login failed");
-      console.error(error);
-    }
+
+              const status = error.response?.status;
+
+              switch (status) {
+                case 400:
+                  toast.error(error.response.data.message);
+                  break;
+
+                case 401:
+                  toast.error(error.response.data.message);
+                  navigate("/login");
+                  break;
+
+                case 403:
+                  toast.error("Access denied");
+                  break;
+
+                case 404:
+                  toast.error("Resource not found");
+                  break;
+
+                case 409:
+                  toast.error(error.response.data.message);
+                  break;
+
+                case 500:
+                  toast.error("Server error");
+                  break;
+
+                default:
+                  toast.error("Something went wrong");
+              }
+            }
   };
 
   // ✅ NAVIGATE ONLY WHEN AUTH STATE IS TRUE
@@ -48,11 +78,11 @@ const navigate = useNavigate();
         <h2 className="text-2xl font-bold mb-6 text-center">Login</h2>
 
         <div className="mb-4">
-          <label className="block text-sm font-medium mb-1 ">Username</label>
+          <label className="block text-sm font-medium mb-1 ">Email</label>
           <input
-            type="text"
-            name="username"
-            value={form.username}
+            type="email"
+            name="email"
+           value={form.email}
             onChange={handleChange}
             className="w-full border rounded px-3 py-2 focus:outline-none focus:ring focus:ring-blue-300"
             required

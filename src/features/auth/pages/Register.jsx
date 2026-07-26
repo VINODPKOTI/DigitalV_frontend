@@ -5,13 +5,12 @@ import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 
 export default function Register() {
-  const [form, setForm] = useState({
-    username: "",
-    password: "",
-    role: "employee",
-  });
-
-  const navigate = useNavigate();
+    const [form, setForm] = useState({
+      username: "",
+      email: "",
+      password: "",
+    });
+      const navigate = useNavigate();
 
   const handleChange = (e) => {
     setForm({
@@ -27,12 +26,24 @@ export default function Register() {
       await registerApi(form);
       toast.success("Registered successfully! Please login.");
       navigate("/login");
-    } catch (error) {
-      console.error("Registration failed", error);
-        toast.error(
-        error?.response?.data?.detail || "Registration failed"
-      );
-    }
+    } 
+    catch (error) 
+    {
+          if (error.response?.status === 409) {
+            toast.error(error.response.data.message);
+            return;
+          }
+          if (error.response?.status === 400) {
+            const errors = error.response.data.errors;
+            Object.values(errors).forEach(messages => {
+              messages.forEach(message => {
+                toast.error(message);
+              });
+            });
+            return;
+          }
+          toast.error("Something went wrong");
+      }
   };
 
   return (
@@ -45,20 +56,28 @@ export default function Register() {
           Register
         </h2>
 
-        <input
-          name="username"
-          placeholder="Username"
-          onChange={handleChange}
-          className="w-full border p-2 mb-3 rounded"
-        />
+            <input
+              name="username"
+              placeholder="Username"
+              onChange={handleChange}
+              className="w-full border p-2 mb-3 rounded"
+            />
 
-        <input
-          type="password"
-          name="password"
-          placeholder="Password"
-          onChange={handleChange}
-          className="w-full border p-2 mb-3 rounded"
-        />
+            <input
+              type="email"
+              name="email"
+              placeholder="Email"
+              onChange={handleChange}
+              className="w-full border p-2 mb-3 rounded"
+            />
+
+            <input
+              type="password"
+              name="password"
+              placeholder="Password"
+              onChange={handleChange}
+              className="w-full border p-2 mb-3 rounded"
+            />
 
         <button className="w-full bg-blue-600 text-white py-2 rounded">
           Register
